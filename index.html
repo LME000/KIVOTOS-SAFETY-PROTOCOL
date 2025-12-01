@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KIVOTOS SAFETY PROTOCOL | S.C.H.A.L.E.</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --main-color: #00ffff;
+            --alert-color: #ff0000;
+            --text-glow: 0 0 5px rgba(0, 255, 255, 0.7);
+            --alert-glow: 0 0 10px rgba(255, 0, 0, 0.9);
+            --font-stack: "Courier New", Courier, monospace, sans-serif;
+            
+            --container-max-width: 1000px;
+            --content-padding: max(20px, 4vw);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--main-color);
+            font-family: var(--font-stack);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .crt-wrapper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: radial-gradient(circle, #1a1a1a 0%, #000 100%);
+            overflow: hidden;
+        }
+
+        .crt-wrapper::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 10;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .crt-wrapper::after {
+            content: " ";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.6) 100%);
+            z-index: 11;
+            pointer-events: none;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.98; }
+            5% { opacity: 0.95; }
+            10% { opacity: 0.9; }
+            50% { opacity: 0.95; }
+            100% { opacity: 0.99; }
+        }
+        .screen-content {
+            animation: flicker 0.15s infinite;
+            height: 100%;
+            width: 100%;
+            overflow-y: auto;
+            padding: var(--content-padding);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center; 
+        }
+        
+        .container {
+            width: 100%;
+            max-width: var(--container-max-width);
+            margin: 0 auto;
+            position: relative;
+            z-index: 5;
+        }
+
+        header {
+            border-bottom: 2px solid var(--main-color);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        h1 {
+            font-size: clamp(1.2rem, 5vw, 2.5rem);
+            margin: 0;
+            line-height: 1.2;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: var(--text-glow);
+        }
+
+        small {
+            font-size: clamp(0.7rem, 2vw, 1rem);
+            display: block;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        .status-badge {
+            font-size: clamp(0.7rem, 1.5vw, 1rem);
+            border: 1px solid var(--main-color);
+            padding: 4px 12px;
+            background: rgba(0, 255, 255, 0.1);
+            white-space: nowrap;
+        }
+
+        .message {
+            margin-bottom: 3rem;
+            line-height: 1.8;
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+        }
+
+        .login-area {
+            border: 1px dashed var(--main-color);
+            padding: clamp(15px, 3vw, 30px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .login-header {
+            margin: 0 0 15px 0;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .prompt {
+            font-size: 1.5rem;
+            line-height: 1.5;
+            display: none;
+        }
+        @media (min-width: 600px) {
+            .prompt { display: block; }
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            background: rgba(0, 255, 255, 0.05);
+            border: none;
+            border-bottom: 2px solid var(--main-color);
+            color: var(--main-color);
+            font-family: var(--font-stack);
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            padding: 10px;
+            outline: none;
+            border-radius: 4px 4px 0 0;
+        }
+
+        input[type="text"]:focus {
+            background: rgba(0, 255, 255, 0.15);
+            box-shadow: 0 0 15px var(--main-color);
+        }
+
+        button {
+            background: var(--main-color);
+            color: #000;
+            border: 2px solid var(--main-color);
+            padding: 12px 25px;
+            font-family: var(--font-stack);
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            width: 100%; 
+        }
+
+        @media (min-width: 600px) {
+            button { width: auto; }
+        }
+
+        button:hover, button:focus {
+            background: #fff;
+            box-shadow: 0 0 15px #fff;
+            outline: none;
+        }
+
+        .error-msg {
+            color: var(--alert-color);
+            text-shadow: var(--alert-glow);
+            margin-top: 15px;
+            min-height: 1.5rem;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .hidden { display: none !important; }
+
+        body.glitch-mode .crt-wrapper {
+            background: radial-gradient(circle, #300 0%, #000 100%);
+        }
+        
+        body.glitch-mode, 
+        body.glitch-mode input,
+        body.glitch-mode button {
+            color: var(--alert-color);
+            border-color: var(--alert-color);
+            text-shadow: var(--alert-glow);
+            --main-color: #ff0000;
+        }
+        
+        body.glitch-mode button {
+            background: var(--alert-color);
+            color: #000;
+        }
+
+        .glitch-text {
+            position: relative;
+            font-size: clamp(3rem, 10vw, 6rem);
+            font-weight: bold;
+            text-align: center;
+            margin: 10vh 0;
+            color: var(--alert-color);
+            animation: shake 0.5s infinite;
+        }
+
+        .creepy-sub {
+            text-align: center;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            margin-top: 20px;
+            opacity: 0.9;
+        }
+        
+        .eye-container {
+            width: clamp(60px, 15vw, 120px);
+            height: clamp(60px, 15vw, 120px);
+            background: #fff;
+            border-radius: 50%;
+            margin: 20px auto;
+            position: relative;
+            box-shadow: 0 0 30px red;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .pupil {
+            width: 20%;
+            height: 70%;
+            background: #000;
+            border-radius: 50%;
+            animation: lookAround 3s infinite alternate;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+        
+        @keyframes lookAround {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-15px); }
+            50% { transform: translateX(0); }
+            75% { transform: translateX(15px); }
+            100% { transform: translateX(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="crt-wrapper">
+        <div class="screen-content">
+            
+            <div id="safe-interface" class="container">
+                <header>
+                    <div>
+                        <h1>KIVOTOS SAFETY PROTOCOL</h1>
+                        <small>S.C.H.A.L.E. SAFETY DIVISION</small>
+                    </div>
+                    <div class="status-badge">REC ● LIVE FEED</div>
+                </header>
+
+                <div class="message">
+                    <p>先生、お疲れ様です。<br>
+                    本日はキヴォトスにおける、夜間遭遇時の安全確認について復習しましょう。</p>
+                    <hr style="border: 0; border-top: 1px dashed var(--main-color); opacity: 0.5;">
+                    <p><strong>ルール1：</strong>相手の頭上（ヘイロー）を確認してください。</p>
+                    <p><strong>ルール2：</strong>会話を試みてください。</p>
+                </div>
+
+                <div class="login-area">
+                    <p class="login-header">[ SYSTEM ACCESS REQUEST ]</p>
+                    <div class="input-group">
+                        <span class="prompt">></span>
+                        <input type="text" id="passwordInput" placeholder="ENTER PASSWORD" autocomplete="off" enterkeyhint="go">
+                        <button onclick="checkPassword()">LOGIN</button>
+                    </div>
+                    <div id="errorMsg" class="error-msg"></div>
+                </div>
+            </div>
+
+            <div id="horror-interface" class="container hidden">
+                <header style="border-color: red;">
+                    <div>
+                        <h1>FATAL ERROR</h1>
+                        <small>ENTITY UNKNOWN</small>
+                    </div>
+                    <div class="status-badge" style="border-color: red; color: red; background: rgba(255,0,0,0.2);">WARNING</div>
+                </header>
+                
+                <div class="eye-container">
+                    <div class="pupil"></div>
+                </div>
+
+                <div class="glitch-text">
+                    見ツカッタ
+                </div>
+                
+                <div class="creepy-sub">
+                    <p>食ベタイ</p>
+                    <p>混ザリタイ</p>
+                    <p style="margin-top: 30px; font-weight: bold;">……直チニ、ソノ場ヲ離レテ下サイ。</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function checkPassword() {
+            const input = document.getElementById('passwordInput');
+            const val = input.value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+            const safeInterface = document.getElementById('safe-interface');
+            const horrorInterface = document.getElementById('horror-interface');
+            const body = document.body;
+
+            input.blur();
+
+
+		/* 「Keyword #1 : 学校」
+		
+		   今回は5つのキーワードがあります。
+		   是非すべて見つけてさりげなくコメントに含めてくださいね。
+		*/
+            if (val === "埋まる") {
+                errorMsg.innerText = "ACCESS GRANTED... SYSTEM FAILURE...";
+                
+                setTimeout(() => {
+                    safeInterface.classList.add('hidden');
+                    horrorInterface.classList.remove('hidden');
+                    body.classList.add('glitch-mode');
+                }, 800);
+
+            } else {
+                errorMsg.innerText = "ERROR: ACCESS DENIED";
+                const inputArea = document.querySelector('.login-area');
+                
+                inputArea.style.transform = "translateX(10px)";
+                setTimeout(() => { inputArea.style.transform = "translateX(-10px)"; }, 50);
+                setTimeout(() => { inputArea.style.transform = "translateX(5px)"; }, 100);
+                setTimeout(() => { inputArea.style.transform = "translateX(0)"; }, 150);
+            }
+        }
+
+        document.getElementById('passwordInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+    </script>
+</body>
+</html>
